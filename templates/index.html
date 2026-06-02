@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Our Story ❤️</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+    <source
+        src="/static/music/our_song.mp3"
+        type="audio/mpeg">
+</audio>
+
+<div id="coverScreen">
+
+    <div class="collage">
+
+        <img src="/static/photos/photo1.jpeg">
+        <img src="/static/photos/photo2.jpeg">
+        <img src="/static/photos/photo3.jpeg">
+        <img src="/static/photos/photo4.jpeg">
+        <img src="/static/photos/photo5.jpeg">
+        <img src="/static/photos/photo6.jpeg">
+
+    </div>
+
+    <h1>❤️ Our Story ❤️</h1>
+
+    <p>Happy Anniversary!</p>
+
+    <button onclick="startJourney()">
+        Start Journey ❤️
+    </button>
+
+</div>
+
+<div id="letterScreen" style="display:none;">
+
+    <h1>❤️</h1>
+
+    <h2>A Letter for You</h2>
+
+    <div id="loveLetter"></div>
+
+    <br>
+
+    <button onclick="showGallery()">
+        📸 View All Our Memories
+    </button>
+
+</div>
+
+<div id="galleryScreen" style="display:none;">
+
+    <h1>📸 Our Memories</h1>
+
+    <div id="gallery" class="gallery"></div>
+
+    <br>
+
+    <button onclick="backToLetter()">
+        ❤️ Back To Letter
+    </button>
+
+</div>
+
+<div id="memoryScreen" style="display:none;">
+
+    <div class="counter">
+
+        ❤️ Together for
+
+        <h2 id="daysTogether"></h2>
+
+        days ❤️
+
+    </div>
+
+    <img id="photo" class="photo">
+
+    <h2 id="title"></h2>
+
+    <p id="caption"></p>
+
+    <div class="buttons">
+
+        <button onclick="previousMemory()">
+            ← Previous
+        </button>
+
+        <button onclick="nextMemory()">
+            Next →
+        </button>
+
+    </div>
+
+</div>
+
+<script id="memories-data" type="application/json">
+{{ memories | tojson }}
+</script>
+
+<script>
+
+const relationshipStart =
+    new Date("2018-06-03");
+
+const memories = JSON.parse(
+    document.getElementById("memories-data").textContent
+);
+
+let current = 0;
+
+
+function calculateDaysTogether() {
+
+    const today = new Date();
+
+    const diff =
+        today - relationshipStart;
+
+    const days =
+        Math.floor(
+            diff /
+            (1000 * 60 * 60 * 24)
+        );
+
+    document.getElementById(
+        "daysTogether"
+    ).innerText = days;
+}
+
+async function showMemory(index) {
+
+    const photo =
+        document.getElementById("photo");
+
+    photo.style.opacity = 0;
+
+    setTimeout(() => {
+
+        photo.src =
+            "/static/photos/" +
+            memories[index].photo;
+
+        photo.style.opacity = 1;
+
+    }, 300);
+
+    document.getElementById("title").innerText =
+        memories[index].title;
+
+    typeWriter(
+        memories[index].caption
+    );
+}
+
+function startJourney() {
+
+    document.getElementById("bgMusic").play();
+
+    const cover =
+        document.getElementById("coverScreen");
+
+    cover.classList.add("fade-out");
+
+    setTimeout(() => {
+
+        cover.style.display = "none";
+
+        document.getElementById(
+            "memoryScreen"
+        ).style.display = "block";
+
+        showMemory(0);
+
+    }, 1000);
+}
+
+function nextMemory() {
+
+    if (current < memories.length - 1) {
+
+        current++;
+
+        showMemory(current);
+
+        return;
+    }
+
+    document.getElementById("photo").style.display =
+        "none";
+
+    document.getElementById("title").style.display =
+        "none";
+
+    document.getElementById("caption").style.display =
+        "none";
+
+    document.querySelector(".buttons").style.display =
+        "none";
+
+    document.getElementById("letterScreen").style.display =
+        "block";
+
+    const letter = `
+My love,
+
+When I look at these photos,
+I don't just see places.
+
+I see laughter.
+
+I see adventures.
+
+I see moments that made
+my life happier.
+
+Thank you for every smile,
+every conversation,
+every trip,
+and every memory.
+
+I am grateful to have you
+in my life.
+
+Happy Anniversary.
+
+❤️
+`;
+
+    typeLetter(letter);
+}
+
+async function typeLetter(text) {
+
+    const target =
+        document.getElementById("loveLetter");
+
+    target.textContent = "";
+
+    for (const char of text) {
+
+        target.textContent += char;
+
+        await new Promise(
+            resolve =>
+                setTimeout(resolve, 40)
+        );
+    }
+}
+
+function previousMemory() {
+
+    if (current > 0) {
+
+        current--;
+
+        showMemory(current);
+    }
+}
+
+function showGallery() {
+
+    document.getElementById(
+        "letterScreen"
+    ).style.display = "none";
+
+    document.getElementById(
+        "galleryScreen"
+    ).style.display = "block";
+
+    const gallery =
+        document.getElementById("gallery");
+
+    gallery.innerHTML = "";
+
+    memories.forEach(memory => {
+
+        gallery.innerHTML += `
+            <div class="gallery-item">
+
+                <img
+                    src="/static/photos/${memory.photo}"
+                    class="gallery-photo">
+
+                <h3>${memory.title}</h3>
+
+                <p>${memory.caption}</p>
+
+            </div>
+        `;
+    });
+}
+
+function backToLetter() {
+
+    document.getElementById(
+        "galleryScreen"
+    ).style.display = "none";
+
+    document.getElementById(
+        "letterScreen"
+    ).style.display = "block";
+}
+
+async function typeWriter(text) {
+
+    const caption =
+        document.getElementById("caption");
+
+    caption.textContent = "";
+
+    for (const char of text) {
+
+        caption.textContent += char;
+
+        await new Promise(
+            resolve =>
+                setTimeout(resolve, 30)
+        );
+    }
+}
+
+calculateDaysTogether();
+
+</script>
+
+</body>
+</html>
